@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>일일 업무 체크리스트 · 카톡 공유</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-sub: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --kakao: #fee500;
+      --kakao-text: #191919;
+      --kakao-hover: #f5dc00;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px 12px 48px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .date-input {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface-sub);
+      cursor: pointer;
+    }
+
+    .date-input:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+
+    .progress-label {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .progress-count {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .progress-count.done {
+      color: var(--success);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .progress-bar-fill.done {
+      background: var(--success);
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:hover {
+      background: var(--surface-sub);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-kakao {
+      width: 100%;
+      background: var(--kakao);
+      border-color: #eed600;
+      color: var(--kakao-text);
+      padding: 13px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 12px;
+    }
+
+    .btn-kakao:hover {
+      background: var(--kakao-hover);
+    }
+
+    .share-actions {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 420px) {
+      .share-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-copy-secondary {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 12px;
+    }
+
+    .helper-note {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .category-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .category-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .category-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+
+    .category-badge.done {
+      color: var(--success);
+      background: var(--success-soft);
+      border-color: #bbf7d0;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+
+    .item-row:hover {
+      background: var(--surface-sub);
+    }
+
+    .item-row.checked {
+      background: var(--primary-soft);
+      border-color: #bfdbfe;
+    }
+
+    .item-checkbox {
+      width: 21px;
+      height: 21px;
+      margin-top: 1px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .item-text {
+      flex: 1;
+      font-size: 0.95rem;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    .item-row.checked .item-text {
+      color: #475569;
+      text-decoration: line-through;
+    }
+
+    .note-card,
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .section-label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .note-input {
+      width: 100%;
+      min-height: 68px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface-sub);
+      resize: vertical;
+    }
+
+    .note-input:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+      background: #ffffff;
+    }
+
+    .style-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      background: var(--surface-sub);
+    }
+
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .toggle-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .preview-box {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #1e293b;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 12px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-card">
+      <div class="header-top">
+        <h1 class="title">일일 업무 체크리스트</h1>
+        <input type="date" id="dateInput" class="date-input" aria-label="업무 날짜" />
+      </div>
+
+      <div class="progress-meta">
+        <span class="progress-label">오늘의 완료율</span>
+        <span class="progress-count" id="progressText">0 / 12 (0%)</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+
+      <div class="quick-actions">
+        <button type="button" class="btn btn-primary" id="checkAllBtn">전체 완료</button>
+        <button type="button" class="btn" id="resetBtn">초기화</button>
+      </div>
+    </div>
+
+    <div id="checklistContainer"></div>
+
+    <div class="note-card">
+      <label class="section-label" for="noteInput">특이사항 메모</label>
+      <textarea id="noteInput" class="note-input" placeholder="없으면 자동으로 '없음'으로 표시됩니다."></textarea>
+    </div>
+
+    <div class="preview-card">
+      <div class="style-row">
+        <span class="section-label" style="margin-bottom: 0;">카카오톡 전달 미리보기</span>
+        <div class="toggle-group" role="group" aria-label="체크 기호 스타일">
+          <button type="button" class="toggle-btn active" data-style="emoji">✅ / ⬜</button>
+          <button type="button" class="toggle-btn" data-style="box">☑ / ☐</button>
+        </div>
+      </div>
+      <div class="preview-box" id="previewBox"></div>
+      <div class="share-actions">
+        <button type="button" class="btn btn-kakao" id="shareBtn">카톡으로 바로 공유</button>
+        <button type="button" class="btn btn-copy-secondary" id="copyBtn">문구 복사</button>
+      </div>
+      <p class="helper-note">모바일에서는 <strong>카톡으로 바로 공유</strong>로 카카오톡을 선택해 즉시 전송할 수 있으며, 미지원 환경에서는 자동으로 복사됩니다.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'daily_work_checklist_v1';
+
+      const CATEGORIES = [
+        {
+          id: 'area',
+          title: '1. 담당 구역 청소',
+          items: [
+            { id: 'area-1', label: '지하 주차장 1·2·3층 주변 청소' },
+            { id: 'area-2', label: '별관 로비 청소' },
+            { id: 'area-3', label: '본관 정문·효탑·우리은행 주위 솔잎·낙엽·담배꽁초 청소' },
+            { id: 'area-4', label: '별관 1층 계단 바닥 청소' }
+          ]
+        },
+        {
+          id: 'restroom',
+          title: '2. 화장실 청소',
+          items: [
+            { id: 'rest-1', label: '별관 남성 화장실 실내 청소' },
+            { id: 'rest-b1', label: '지하 1층 화장실 실내 청소' },
+            { id: 'rest-b2', label: '지하 2층 화장실 실내 청소' },
+            { id: 'rest-b3', label: '지하 3층 화장실 실내 청소' },
+            { id: 'rest-3', label: '화장실 휴지 수거 및 바닥 청소' }
+          ]
+        },
+        {
+          id: 'waste',
+          title: '3. 폐기물 처리',
+          items: [
+            { id: 'waste-1', label: '오전 박스 쓰레기 처리장 이동' },
+            { id: 'waste-2', label: '별관 담배 재떨이 청소' }
+          ]
+        },
+        {
+          id: 'supplies',
+          title: '4. 비품 이동',
+          items: [
+            { id: 'sup-1', label: '점보·핸드타월 이동' }
+          ]
+        }
+      ];
+
+      function getTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function formatKoreanDate(isoDate) {
+        if (!isoDate || !isoDate.includes('-')) return '';
+        const parts = isoDate.split('-');
+        const m = parseInt(parts[1], 10);
+        const d = parseInt(parts[2], 10);
+        if (Number.isNaN(m) || Number.isNaN(d)) return '';
+        return m + '월 ' + d + '일';
+      }
+
+      function loadState() {
+        const fallback = {
+          date: getTodayISO(),
+          checked: {},
+          note: '',
+          symbolStyle: 'emoji'
+        };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return {
+            date: parsed.date || fallback.date,
+            checked: parsed.checked && typeof parsed.checked === 'object' ? parsed.checked : {},
+            note: typeof parsed.note === 'string' ? parsed.note : '',
+            symbolStyle: parsed.symbolStyle === 'box' ? 'box' : 'emoji'
+          };
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage errors in restricted environments
+        }
+      }
+
+      const state = loadState();
+      const totalItems = CATEGORIES.reduce(function (sum, cat) { return sum + cat.items.length; }, 0);
+
+      const dateInput = document.getElementById('dateInput');
+      const progressText = document.getElementById('progressText');
+      const progressFill = document.getElementById('progressFill');
+      const checklistContainer = document.getElementById('checklistContainer');
+      const noteInput = document.getElementById('noteInput');
+      const previewBox = document.getElementById('previewBox');
+      const checkAllBtn = document.getElementById('checkAllBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const shareBtn = document.getElementById('shareBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const toastEl = document.getElementById('toast');
+      const styleButtons = document.querySelectorAll('.toggle-btn');
+
+      let toastTimer = null;
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2000);
+      }
+
+      function buildShareText() {
+        const dateLabel = formatKoreanDate(state.date) || 'OO월 OO일';
+        const onMark = state.symbolStyle === 'box' ? '☑' : '✅';
+        const offMark = state.symbolStyle === 'box' ? '☐' : '⬜';
+        const lines = [];
+
+        lines.push('[' + dateLabel + ' 일일 업무 체크리스트]');
+        lines.push('');
+
+        CATEGORIES.forEach(function (cat) {
+          lines.push(cat.title);
+          cat.items.forEach(function (item) {
+            const mark = state.checked[item.id] ? onMark : offMark;
+            lines.push(mark + ' ' + item.label);
+          });
+          lines.push('');
+        });
+
+        const cleanNote = state.note.trim();
+        lines.push('특이사항: ' + (cleanNote ? cleanNote : '없음'));
+
+        const doneCount = CATEGORIES.reduce(function (acc, cat) {
+          return acc + cat.items.filter(function (i) { return !!state.checked[i.id]; }).length;
+        }, 0);
+
+        if (doneCount === totalItems) {
+          lines.push('이상 업무 완료했습니다.');
+        } else {
+          lines.push('진행 현황: ' + doneCount + '/' + totalItems + '건 완료');
+        }
+
+        return lines.join('\n');
+      }
+
+      function updateProgressAndPreview() {
+        let doneCount = 0;
+        CATEGORIES.forEach(function (cat) {
+          const catDone = cat.items.filter(function (item) {
+            return !!state.checked[item.id];
+          }).length;
+          doneCount += catDone;
+          const badge = document.getElementById('badge-' + cat.id);
+          if (badge) {
+            badge.textContent = catDone + ' / ' + cat.items.length;
+            badge.classList.toggle('done', catDone === cat.items.length);
+          }
+        });
+
+        const percent = totalItems > 0 ? Math.round((doneCount / totalItems) * 100) : 0;
+        const isAllDone = doneCount === totalItems;
+
+        progressText.textContent = doneCount + ' / ' + totalItems + ' (' + percent + '%)';
+        progressText.classList.toggle('done', isAllDone);
+        progressFill.style.width = percent + '%';
+        progressFill.classList.toggle('done', isAllDone);
+
+        previewBox.textContent = buildShareText();
+      }
+
+      function renderChecklist() {
+        checklistContainer.innerHTML = '';
+
+        CATEGORIES.forEach(function (cat) {
+          const card = document.createElement('section');
+          card.className = 'category-card';
+
+          const header = document.createElement('div');
+          header.className = 'category-header';
+
+          const title = document.createElement('h2');
+          title.className = 'category-title';
+          title.textContent = cat.title;
+
+          const badge = document.createElement('span');
+          badge.className = 'category-badge';
+          badge.id = 'badge-' + cat.id;
+
+          header.appendChild(title);
+          header.appendChild(badge);
+          card.appendChild(header);
+
+          const list = document.createElement('div');
+          list.className = 'item-list';
+
+          cat.items.forEach(function (item) {
+            const row = document.createElement('label');
+            row.className = 'item-row' + (state.checked[item.id] ? ' checked' : '');
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.className = 'item-checkbox';
+            checkbox.checked = !!state.checked[item.id];
+            checkbox.dataset.itemId = item.id;
+
+            checkbox.addEventListener('change', function () {
+              state.checked[item.id] = checkbox.checked;
+              row.classList.toggle('checked', checkbox.checked);
+              saveState();
+              updateProgressAndPreview();
+            });
+
+            const text = document.createElement('span');
+            text.className = 'item-text';
+            text.textContent = item.label;
+
+            row.appendChild(checkbox);
+            row.appendChild(text);
+            list.appendChild(row);
+          });
+
+          card.appendChild(list);
+          checklistContainer.appendChild(card);
+        });
+
+        updateProgressAndPreview();
+      }
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('복사되었습니다! 카카오톡에 붙여넣으세요.');
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          const ok = document.execCommand('copy');
+          showToast(ok ? '복사되었습니다! 카카오톡에 붙여넣으세요.' : '복사에 실패했습니다. 미리보기를 직접 복사해 주세요.');
+        } catch (err) {
+          showToast('복사에 실패했습니다. 미리보기를 직접 복사해 주세요.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      dateInput.value = state.date;
+      noteInput.value = state.note;
+
+      styleButtons.forEach(function (btn) {
+        btn.classList.toggle('active', btn.dataset.style === state.symbolStyle);
+        btn.addEventListener('click', function () {
+          state.symbolStyle = btn.dataset.style;
+          styleButtons.forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          saveState();
+          updateProgressAndPreview();
+        });
+      });
+
+      dateInput.addEventListener('change', function () {
+        state.date = dateInput.value || getTodayISO();
+        saveState();
+        updateProgressAndPreview();
+      });
+
+      noteInput.addEventListener('input', function () {
+        state.note = noteInput.value;
+        saveState();
+        updateProgressAndPreview();
+      });
+
+      checkAllBtn.addEventListener('click', function () {
+        CATEGORIES.forEach(function (cat) {
+          cat.items.forEach(function (item) {
+            state.checked[item.id] = true;
+          });
+        });
+        saveState();
+        renderChecklist();
+        showToast('모든 항목을 완료 처리했습니다.');
+      });
+
+      resetBtn.addEventListener('click', function () {
+        state.checked = {};
+        state.note = '';
+        noteInput.value = '';
+        saveState();
+        renderChecklist();
+        showToast('체크리스트를 초기화했습니다.');
+      });
+
+      shareBtn.addEventListener('click', function () {
+        const text = buildShareText();
+        const dateLabel = formatKoreanDate(state.date) || '일일';
+        if (navigator.share) {
+          navigator.share({
+            title: dateLabel + ' 업무 체크리스트',
+            text: text
+          }).then(function () {
+            showToast('공유 창을 열었습니다.');
+          }).catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            copyToClipboard(text);
+          });
+        } else {
+          copyToClipboard(text);
+        }
+      });
+
+      copyBtn.addEventListener('click', function () {
+        copyToClipboard(buildShareText());
+      });
+
+      renderChecklist();
+    })();
+  </script>
+</body>
+</html>
